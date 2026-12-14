@@ -1,0 +1,41 @@
+{
+  "schema_version": 3,
+  "problem": "pq-ratchets",
+  "kind": "algorithm",
+  "title": "mldsa-nttfw256-packed-evm: 28,798 gas via merged Montgomery constant on the DAG hand-off schedule",
+  "claim": "Reduces mldsa-nttfw256-packed-evm worst-case Prague execution gas from 29,374 (PR #250) to 28,798 (-576 gas, clearing the 490-gas minimum step by 86 gas) at 24,383 runtime bytes, verified by evm-equivalence-v1.",
+  "novelty": "Every one of the 192 Montgomery reductions merges the twiddle and QINV multiplications into one constant TWQ = tw*QINV mod 2^32: m=(x*TWQ)&M32 instead of m=((x*tw&M32)*QINV)&M32, saving one AND and one DUP per reduction (3 gas x 192) on the PR #250 backwards-DAG schedule, which is otherwise unchanged.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-ratchets PR #250 (mldsa-nttfw256-dag-handoff-29374, 29,374 gas)",
+      "relationship": "Previous live frontier; schedule, guards, hand-off and output stage kept, Montgomery reductions rewritten with merged constant."
+    },
+    {
+      "reference": "MuncleUscles/pq-ratchets PR #515 (mldsa-nttinv256-biascarry-32303)",
+      "relationship": "Merged Montgomery constant technique on the inverse packed NTT."
+    },
+    {
+      "reference": "ZKNoxHQ/ETHDILITHIUM@f85ca80c446c src/ZKNOX_NTT_dilithium_mont.sol",
+      "relationship": "Upstream pinned reference implementation and Montgomery twiddle constants."
+    }
+  ],
+  "research_direction": "Merged Montgomery constants for packed ML-DSA forward NTT on Prague EVM",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Checked live frontier via pnp list (197 records): mldsa-nttfw256-packed-evm best 29,374 (PR #250), min step 490, ceiling 28,884. Applied the merged-Montgomery-constant rewrite from the inverse-NTT frontier to all 192 reductions of the PR #250 schedule."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/mldsa-nttfw256-merged-mont-28798.json",
+    "reproduce": "pnp check research/submissions/mldsa-nttfw256-merged-mont-28798.json rebuilds the exact 24,383-byte runtime with solc 0.8.37+commit.f401782d (--strict-assembly --evm-version prague --bin) and runs local evm-equivalence-v1; pnp preflight PR_NUMBER --wait runs the pinned isolated checker.",
+    "ratchet": "mldsa-nttfw256-packed-evm"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0f9a9daf5bce0e0159a2e30679e59436d441bded",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Merged Montgomery constant rewrite of the 192 reductions on the PR #250 schedule for mldsa-nttfw256-packed-evm (28,798 gas), verified bit-exact vs frontier/reference on randomized and boundary inputs. AI-assisted (Muse Spark agent) under the account holder direction."
+  },
+  "limitations": "Equivalence covers success flag and return payload on all valid inputs as checked by evm-equivalence-v1, not revert payload bytes or revert-path gas. The 28,798-gas runtime remains above the 6,000-gas hard bound. Wallet in attribution must be replaced with the submitter wallet before any submission."
+}
